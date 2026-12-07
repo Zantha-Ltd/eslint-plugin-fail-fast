@@ -55,14 +55,6 @@ test('no-swallowing-catch', () => {
         `,
       },
       {
-        name: 'non-console logger (known limitation — not flagged)',
-        code: `
-          function f() {
-            try { risky() } catch (err) { log.debug('risky failed', err) }
-          }
-        `,
-      },
-      {
         name: 'err used in nested conditional',
         code: `
           function f() {

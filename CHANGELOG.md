@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased (not released: estate measurement first, kanban #7550)
+
+### Breaking (new reports)
+
+- `no-swallowing-catch`: a try/catch block or promise `.catch(fn)` handler whose body is only calls to a logger-shaped callee (bare name or member property log, warn, error, info, debug, trace, on any object), optionally then a bare `return;`, now fails (`onlyLoggedByLogger`, `promiseOnlyLogged`). `console.*` inside a promise `.catch` is now reported too. Removes the documented non-console-logger limitation.
+- `no-error-to-null`: a catch or `.catch` that returns a string, number or boolean literal, a plain template literal, or a constant identifier (SCREAMING_CASE or a const bound to a literal) now fails, as `return null` already did. A rethrow, a preceding non-console use of the error, or a returned expression containing the error still passes.
+
 ## 2.0.0
 
 ### Breaking

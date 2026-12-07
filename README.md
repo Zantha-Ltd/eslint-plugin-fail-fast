@@ -111,10 +111,11 @@ Flags `catch` clauses that silently swallow the error. Five sub-cases:
 | `try { … } catch (err) { doOther() }` | err never referenced |
 | `try { … } catch (err) { console.error(err) }` | err only logged to console, never surfaced |
 | `try { … } catch (err) { console.error(err); failed++; continue }` | err logged, then dropped: the only statements after the log bump a counter, set a flag on a local or `this`, or exit with `continue`, `break`, a bare `return` or `return null`/`undefined` (2.0.0) |
+| `try { … } catch (err) { d.warn(err) }` and `p.catch(err => d.log(err))` | the whole body is calls to a logger-shaped callee (a bare name or a member property named `log`, `warn`, `error`, `info`, `debug` or `trace`, on any object), optionally then a bare `return;`. Unreported: `reject(err)`, `next(err)`, `handler(err)`, a rethrow, any non-logger statement (#7550) |
 
 ### `no-error-to-null`
 
-Flags handlers that silently convert every error into a bare default (`null`, `undefined`, `[]`, `{}`, `false`, `0`, `''`). The caller can't tell an expected absence from a real failure.
+Flags handlers that silently convert every error into a default value: a bare default (`null`, `undefined`, `[]`, `{}`, `false`, `0`, `''`), or since #7550 any string, number or boolean literal, or a constant identifier (SCREAMING_CASE, or a `const` bound to a literal): `catch (err) { return 'undecided' }`. A returned expression that contains the error (`return { error: err }`), a rethrow, or a preceding non-console use of `err` keeps it allowed. The caller can't tell an expected absence from a real failure.
 
 | Pattern | Fix |
 |---|---|
