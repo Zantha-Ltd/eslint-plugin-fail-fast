@@ -94,6 +94,11 @@ test('no-swallowing-catch: logger-only catch (try/catch)', () => {
       { name: '.error on LOGGER', code: wrap('LOGGER.error(err)'), errors: [{ messageId: 'onlyLoggedByLogger' }] },
       { name: 'super.log renders as super.log in the message', code: 'class A extends B { m() { try { x() } catch (err) { super.log(err) } } }', errors: [{ messageId: 'onlyLoggedByLogger', data: { callee: 'super.log' } }] },
       { name: '.error on log itself', code: wrap('log.error(err)'), errors: [{ messageId: 'onlyLoggedByLogger' }] },
+      { name: 'req.log.error renders as log.error', code: wrap('req.log.error(err)'), errors: [{ messageId: 'onlyLoggedByLogger', data: { callee: 'log.error' } }] },
+      { name: 'this.logger.error renders as logger.error', code: wrap('this.logger.error(err)'), errors: [{ messageId: 'onlyLoggedByLogger', data: { callee: 'logger.error' } }] },
+      { name: 'ctx.log.error renders as log.error', code: wrap('ctx.log.error(err)'), errors: [{ messageId: 'onlyLoggedByLogger', data: { callee: 'log.error' } }] },
+      { name: 'd.log keeps its two segments', code: wrap('d.log(err)'), errors: [{ messageId: 'onlyLoggedByLogger', data: { callee: 'd.log' } }] },
+      { name: 'this.log keeps this', code: wrap('this.log(err)'), errors: [{ messageId: 'onlyLoggedByLogger', data: { callee: 'this.log' } }] },
     ],
   })
 })
@@ -120,6 +125,7 @@ test('no-swallowing-catch: logger-only promise .catch handler', () => {
       { name: '.then(ok, rethrow)', code: promiseWrap('then(ok, err => { d.log(err); throw err })') },
     ],
     invalid: [
+      { name: 'promise handler message data uses the readable logger name', code: promiseWrap('catch(err => req.log.error(err))'), errors: [{ messageId: 'promiseOnlyLogged', data: { callee: 'log.error' } }] },
       {
         name: 'REAL bench-runner.ts:258 shape: block body that only calls the injected d.log',
         code: `async function f(d, client, row, key) {
@@ -187,6 +193,10 @@ test('no-error-to-null: catch that returns a status literal or constant', () => 
       { name: '.then(ok, onErr) that hands off then returns literal', code: inPromise("err => { controller.error(err); return 'x' }").replace('p.catch(', 'p.then(ok, ') },
       { name: 'promise .catch with toast then literal', code: inPromise("err => { toast.error(err.message); return 'x' }") },
       { name: 'promise .catch returning object with err', code: inPromise('err => ({ error: err })') },
+      { name: 'Cypress .then(options, fn) is not a rejection handler', code: inPromise("el => 'ok'").replace('p.catch(', "p.then({ timeout: 1 }, ") },
+      { name: 'SCREAMING_CASE const from a member expression is an exit code', code: inCatch('console.error(err); return EXIT_FAILURE', 'const EXIT_FAILURE = codes.FAILURE') },
+      { name: 'destructured SCREAMING_CASE with a numeric default', code: inCatch('console.error(err); return EXIT_FAILURE', 'const { EXIT_FAILURE = 1 } = opts') },
+      { name: 'destructured and renamed with a negative default', code: inCatch('console.error(err); return EXIT_FAILURE', 'const { code: EXIT_FAILURE = -1 } = opts') },
     ],
     invalid: [
       { name: 'string literal', code: inCatch("return 'undecided'"), errors: [{ messageId: 'catchToBare', data: { value: "'undecided'" } }] },
