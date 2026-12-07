@@ -1,5 +1,15 @@
 # Changelog
 
+## 4.0.0
+
+### Breaking (new reports; consumers opt in by bumping their dependency range to ^4.0.0)
+
+Kanban #7553. Exactly three things newly report:
+
+1. `no-swallowing-catch`: a catch whose body is one or more logger-shaped calls (any logger, not just `console`) followed only by a counter, a flag on a local or `this`, `continue`, `break`, a bare `return` or `return null` / `return undefined` now fails with `loggedThenDroppedByLogger`, as the `console` version has since 2.0.0. Example: `catch (err) { logger.warn({ err }); continue }`. A log followed by a call, a throw, a returned value, a write to a non-local target, or any use of the error after the log still passes. A body that mixes `console` and another logger before the tail also reports as `loggedThenDroppedByLogger`.
+2. `no-swallowing-catch`: a logger-shaped member reference passed as the rejection handler, `p.catch(console.error)`, `p.catch(logger.error)`, `p.then(ok, log.warn)`, now fails with `promiseOnlyLogged`. Logger recognition is the existing one (log, warn, info, debug, trace on any object; `.error` only on `console` or a "log"-named object; never a notifier). `p.catch(handleError)`, a bare identifier, and `p.catch(observer.error)` stay unreported.
+3. `no-error-to-null`: TS wrappers (`as`, `satisfies`, `!`) on the returned node are unwrapped, so `return 'x' as const`, `return null!` and `.catch(() => 'x' as const)` fail like their unwrapped forms. A wrapped non-zero number (`return 1 as const`) is still an exit code and passes.
+
 ## 3.0.1
 
 Patch: only removes false positives and fixes message text; nothing new is reported. Kanban #7553.

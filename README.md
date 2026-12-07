@@ -112,6 +112,8 @@ Flags `catch` clauses that silently swallow the error. Six sub-cases:
 | `try { … } catch (err) { console.error(err) }` | err only logged to console, never surfaced |
 | `try { … } catch (err) { console.error(err); failed++; continue }` | err logged, then dropped: the only statements after the log bump a counter, set a flag on a local or `this`, or exit with `continue`, `break`, a bare `return` or `return null`/`undefined` (2.0.0) |
 | `try { … } catch (err) { d.warn(err) }`, `p.catch(err => d.log(err))` and `p.then(ok, err => d.log(err))` | the whole body is calls to a logger-shaped callee, optionally then a bare `return;`. Logger-shaped: a bare name or member property `log`, `warn`, `info`, `debug` or `trace` on any object; `.error` only on `console` or an object whose name has "log" at its start, after `_` or `$`, or at a camelCase boundary (`logger.error`, `ctxLog.error`, `d_log.error`; not `dialog` or `blog`). Never: `this.error`, a bare `error(...)`, `observer.error(err)`, or a user-visible notifier (`toast`, `toaster`, `notify`, `notification(s)`, `notifier`, `message`, `snackbar`). Unreported: `reject(err)`, `next(err)`, `handler(err)`, a rethrow, any non-logger statement (#7550) |
+| `try { … } catch (err) { logger.warn({ err }); continue }` | 4.0.0: any logger (not only `console`) followed by only a counter, flag, `continue`, `break` or bare return is reported, like the `console` form |
+| `p.catch(console.error)`, `p.catch(logger.error)`, `p.then(ok, log.warn)` | 4.0.0: a logger-shaped member passed by reference as the rejection handler is reported (`p.catch(handleError)` is not) |
 
 ### `no-error-to-null`
 
