@@ -5,6 +5,8 @@
 ### Breaking (new reports)
 
 - `no-swallowing-catch`: a try/catch block or promise `.catch(fn)` handler whose body is only calls to a logger-shaped callee (bare name or member property log, warn, error, info, debug, trace, on any object), optionally then a bare `return;`, now fails (`onlyLoggedByLogger`, `promiseOnlyLogged`). `console.*` inside a promise `.catch` is now reported too. Removes the documented non-console-logger limitation.
+- Both rules: a call on a user-visible notifier (an object named toast, notify, notification, message or snackbar, case-insensitive, e.g. `toast.error(err.message)`) is not a logger: it shows the error to the user.
+- `no-error-to-null`: a logger call (any object, not only `console`) with the error no longer counts as surfacing it, so `d.warn(err); return null` is reported like `console.error(err); return null`. A returned call that carries the error (`return answer('undecided', err.message)`) stays allowed.
 - `no-error-to-null`: a catch or `.catch` that returns a string, number or boolean literal, a plain template literal, or a constant identifier (SCREAMING_CASE or a const bound to a literal) now fails, as `return null` already did. A rethrow, a preceding non-console use of the error, or a returned expression containing the error still passes.
 
 ## 2.0.0
