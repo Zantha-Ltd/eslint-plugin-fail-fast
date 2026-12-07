@@ -1,13 +1,14 @@
 # Changelog
 
-## Unreleased (not released: estate measurement first, kanban #7550)
+## 3.0.0
 
-### Breaking (new reports)
+### Breaking (new reports; consumers opt in by bumping their dependency range to ^3.0.0)
 
-- `no-swallowing-catch`: a try/catch block or promise `.catch(fn)` handler whose body is only calls to a logger-shaped callee (bare name or member property log, warn, error, info, debug, trace, on any object), optionally then a bare `return;`, now fails (`onlyLoggedByLogger`, `promiseOnlyLogged`). `console.*` inside a promise `.catch` is now reported too. Removes the documented non-console-logger limitation.
-- Both rules: a call on a user-visible notifier (an object named toast, notify, notification, message or snackbar, case-insensitive, e.g. `toast.error(err.message)`) is not a logger: it shows the error to the user.
-- `no-error-to-null`: a logger call (any object, not only `console`) with the error no longer counts as surfacing it, so `d.warn(err); return null` is reported like `console.error(err); return null`. A returned call that carries the error (`return answer('undecided', err.message)`) stays allowed.
-- `no-error-to-null`: a catch or `.catch` that returns a string, number or boolean literal, a plain template literal, or a constant identifier (SCREAMING_CASE or a const bound to a literal) now fails, as `return null` already did. A rethrow, a preceding non-console use of the error, or a returned expression containing the error still passes.
+Nothing changes for a repo until it bumps its range and lockfile: CI runs the locked version. Kanban #7550.
+
+- `no-swallowing-catch`: a try/catch block, a promise `.catch(fn)` handler, or the rejection callback of `.then(ok, fn)` whose body is only calls to a logger-shaped callee, optionally then a bare `return;`, now fails (`onlyLoggedByLogger`, `promiseOnlyLogged`). Logger-shaped: a bare name or member property log, warn, info, debug or trace on any object; `.error` only on `console` or on an object whose name contains "log" (`logger.error`, `ctx.log.error`). Never logger-shaped: `this.error(...)`, a bare `error(...)`, other `.error` hand-offs (`observer.error(err)`, `controller.error(err)`), and user-visible notifiers (an object named toast, notify, notification, message or snackbar, case-insensitive, e.g. `toast.error(err.message)`). `console.*` inside a promise handler is now reported too. Removes the documented non-console-logger limitation.
+- `no-error-to-null`: a logger call (same predicate as above) with the error no longer counts as surfacing it, so `d.warn(err); return null` is reported like `console.error(err); return null`. A notifier call or any non-logger use of the error still counts as surfacing.
+- `no-error-to-null`: a catch, `.catch` or `.then(ok, fn)` rejection handler that returns a string or boolean literal, `0`, a plain template literal, or a constant identifier (SCREAMING_CASE or a const bound to a literal) now fails, as `return null` already did. A returned non-zero number (`return 1`, `return 2`, an exit code or failure status) is not reported. A rethrow, a preceding non-logger use of the error, or a returned expression containing the error (`return answer('undecided', err.message)`) still passes.
 
 ## 2.0.0
 
