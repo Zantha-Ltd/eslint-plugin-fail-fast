@@ -8,8 +8,8 @@ Codifies the anti-pattern catalogue from the `fail-fast-coding` skill on zantha-
 
 | Rule | Catches |
 |---|---|
-| [`no-swallowing-catch`](#no-swallowing-catch) | empty catches, unused err, console-only surfacing |
-| [`no-error-to-null`](#no-error-to-null) | `catch { return null }` / `.catch(() => [])` silent degradations |
+| [`no-swallowing-catch`](#no-swallowing-catch) | empty catches, unused err, log-only handlers (console or any logger, in try/catch, `.catch` and `.then(ok, fn)`) |
+| [`no-error-to-null`](#no-error-to-null) | `catch { return null }` / `.catch(() => [])` / `return 'x'` / `return false` silent degradations |
 | [`no-context-stripping`](#no-context-stripping) | `throw new Error('Failed')` that drops err's stack / message |
 | [`no-generic-api-error`](#no-generic-api-error) | 5xx responses with literal error strings (Next.js + Fastify) |
 | [`require-res-ok-check`](#require-res-ok-check) | `res.json()` without checking `res.ok` / `.status` |
@@ -102,7 +102,7 @@ For the repo author's day-to-day flow that uses these settings, see `content/wor
 
 ### `no-swallowing-catch`
 
-Flags `catch` clauses that silently swallow the error. Five sub-cases:
+Flags `catch` clauses that silently swallow the error. Six sub-cases:
 
 | Pattern | Message |
 |---|---|
@@ -111,10 +111,11 @@ Flags `catch` clauses that silently swallow the error. Five sub-cases:
 | `try { … } catch (err) { doOther() }` | err never referenced |
 | `try { … } catch (err) { console.error(err) }` | err only logged to console, never surfaced |
 | `try { … } catch (err) { console.error(err); failed++; continue }` | err logged, then dropped: the only statements after the log bump a counter, set a flag on a local or `this`, or exit with `continue`, `break`, a bare `return` or `return null`/`undefined` (2.0.0) |
+| `try { … } catch (err) { d.warn(err) }`, `p.catch(err => d.log(err))` and `p.then(ok, err => d.log(err))` | the whole body is calls to a logger-shaped callee, optionally then a bare `return;`. Logger-shaped: a bare name or member property `log`, `warn`, `info`, `debug` or `trace` on any object; `.error` only on `console` or an object whose name has "log" at its start, after `_` or `$`, or at a camelCase boundary (`logger.error`, `ctxLog.error`, `d_log.error`; not `dialog` or `blog`). Never: `this.error`, a bare `error(...)`, `observer.error(err)`, or a user-visible notifier (`toast`, `toaster`, `notify`, `notification(s)`, `notifier`, `message`, `snackbar`). Unreported: `reject(err)`, `next(err)`, `handler(err)`, a rethrow, any non-logger statement (#7550) |
 
 ### `no-error-to-null`
 
-Flags handlers that silently convert every error into a bare default (`null`, `undefined`, `[]`, `{}`, `false`, `0`, `''`). The caller can't tell an expected absence from a real failure.
+Flags handlers that silently convert every error into a default value: a bare default (`null`, `undefined`, `[]`, `{}`, `false`, `0`, `''`), or since #7550 any string or boolean literal, or a constant identifier (SCREAMING_CASE, or a `const` bound to a literal): `catch (err) { return 'undecided' }`. A returned non-zero number (`return 1`, an exit code) is not reported. A returned expression that contains the error (`return { error: err }`), a rethrow, or a preceding non-logger use of `err` keeps it allowed. The caller can't tell an expected absence from a real failure.
 
 | Pattern | Fix |
 |---|---|
