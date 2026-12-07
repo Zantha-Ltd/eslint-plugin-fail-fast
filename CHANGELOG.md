@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.1
+
+Patch: only removes false positives and fixes message text; nothing new is reported. Kanban #7553.
+
+- `no-error-to-null`: `.then({ timeout: 1 }, fn)` (Cypress, an options object as the first argument) is no longer treated as having a rejection handler, matching `no-swallowing-catch`.
+- `no-error-to-null`: a SCREAMING_CASE const initialised from a member expression (`const EXIT_FAILURE = codes.FAILURE`) and a destructured binding with a non-zero numeric default (`const { EXIT_FAILURE = 1 } = opts`) are exit codes and no longer reported, like imported and required constants.
+- `no-swallowing-catch`: report messages name the logger by its last two segments (`log.error`, `logger.error`) instead of `....error` for `req.log.error`, `this.logger.error`, `ctx.log.error`.
+- Tests: TS wrappers (`1 as const`, `-1 as const`, `satisfies`, `!`) around status constants are now covered with `@typescript-eslint/parser` (new devDependency).
+
 ## 3.0.0
 
 ### Breaking (new reports; consumers opt in by bumping their dependency range to ^3.0.0)

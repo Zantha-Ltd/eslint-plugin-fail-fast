@@ -115,7 +115,7 @@ Flags `catch` clauses that silently swallow the error. Six sub-cases:
 
 ### `no-error-to-null`
 
-Flags handlers that silently convert every error into a default value: a bare default (`null`, `undefined`, `[]`, `{}`, `false`, `0`, `''`), or since #7550 any string or boolean literal, or a constant identifier (SCREAMING_CASE, or a `const` bound to a literal): `catch (err) { return 'undecided' }`. A returned non-zero number (`return 1`, an exit code) is not reported. A returned expression that contains the error (`return { error: err }`), a rethrow, or a preceding non-logger use of `err` keeps it allowed. The caller can't tell an expected absence from a real failure.
+Flags handlers that silently convert every error into a default value: a bare default (`null`, `undefined`, `[]`, `{}`, `false`, `0`, `''`), or since #7550 any string or boolean literal, or a constant identifier (SCREAMING_CASE, or a `const` bound to a literal): `catch (err) { return 'undecided' }`. A returned non-zero number (`return 1`, an exit code) is not reported, nor is a SCREAMING_CASE constant that is imported, required, initialised from a member expression (`const EXIT_FAILURE = codes.FAILURE`) or destructured with a non-zero numeric default (`const { EXIT_FAILURE = 1 } = opts`). `.then({ timeout: 1 }, fn)` (options object first) has no rejection handler and is skipped. A returned expression that contains the error (`return { error: err }`), a rethrow, or a preceding non-logger use of `err` keeps it allowed. The caller can't tell an expected absence from a real failure.
 
 | Pattern | Fix |
 |---|---|
