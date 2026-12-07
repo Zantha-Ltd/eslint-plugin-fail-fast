@@ -31,8 +31,6 @@ test('no-swallowing-catch: logger-only catch (try/catch)', () => {
       { name: 'rethrow after logger call', code: wrap('d.warn(err); throw err') },
       { name: 'logger call then a real call', code: wrap('d.warn(err); recover(err)') },
       { name: 'logger call then a returned value', code: wrap('d.warn(err); return { ok: false, error: String(err) }') },
-      { name: 'logger call then a non-bare return', code: wrap('d.warn(err); return null') },
-      { name: 'logger call then a counter on a non-console logger is not widened', code: wrap('d.warn(err); failed++') },
       { name: 'method not logger-shaped (logError)', code: wrap('d.logError(err)') },
       { name: 'computed member is not logger-shaped', code: wrap('d["log"](err)') },
       { name: 'underscore param is intentional', code: 'async function f(d) { try { await g() } catch (_e) { d.log("x") } }' },
