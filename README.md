@@ -8,8 +8,8 @@ Codifies the anti-pattern catalogue from the `fail-fast-coding` skill on zantha-
 
 | Rule | Catches |
 |---|---|
-| [`no-swallowing-catch`](#no-swallowing-catch) | empty catches, unused err, console-only surfacing |
-| [`no-error-to-null`](#no-error-to-null) | `catch { return null }` / `.catch(() => [])` silent degradations |
+| [`no-swallowing-catch`](#no-swallowing-catch) | empty catches, unused err, log-only handlers (console or any logger, in try/catch, `.catch` and `.then(ok, fn)`) |
+| [`no-error-to-null`](#no-error-to-null) | `catch { return null }` / `.catch(() => [])` / `return 'x'` / `return false` silent degradations |
 | [`no-context-stripping`](#no-context-stripping) | `throw new Error('Failed')` that drops err's stack / message |
 | [`no-generic-api-error`](#no-generic-api-error) | 5xx responses with literal error strings (Next.js + Fastify) |
 | [`require-res-ok-check`](#require-res-ok-check) | `res.json()` without checking `res.ok` / `.status` |
