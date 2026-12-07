@@ -1,5 +1,16 @@
 # Changelog
 
+## 4.0.0
+
+### Breaking (new reports; consumers opt in by bumping their range to ^4.0.0)
+
+Widening only: nothing that 3.x reported stops being reported, and every 3.x allowance is kept (non-zero numbers and BigInt, imported, member-initialised or numerically defaulted SCREAMING_CASE bindings, Cypress `.then({ options }, fn)`, a returned call or object carrying `err.message`). Kanban #7553.
+
+- `no-swallowing-catch` (`promiseOnlyLogged`): a logger passed BY REFERENCE as the rejection handler is reported: `p.catch(console.error)`, `p.catch(console.warn)`, `p.catch(logger.error)`, `p.catch(ctx.log.error)`, `p.catch(d.warn)`, `p.then(ok, console.log)`. The reference must be a non-computed member expression that the logger rules of 3.x accept as a call callee: `log`, `warn`, `info`, `debug`, `trace` on any object; `.error` only on `console` or an object with "log" as a whole word part. Still not reported: `p.catch(toast.error)` and other notifiers, `this.error`, `observer.error`, `p.catch(handleError)`, a bare `p.catch(log)`, `p.then(console.log)` (the success handler), Cypress `.then({ timeout: 1 }, console.log)`, and `e => { throw e }`.
+- `no-swallowing-catch` (`loggedThenDropped`): a catch whose body is a logger call on ANY logger-shaped callee (not only `console`), followed only by a counter or flag on a local or `this`, `continue`, `break`, a bare `return` or `return null` / `undefined`, is reported like the `console.*` version since 2.0.0 (`logger.warn({ err }); continue`, `d.warn(err); failed++`, `d.warn(err); return null`). A log followed by a call, a throw, a returned value or a write to a non-local target stays allowed. The message now names the logger (`logged with logger.warn`).
+- `no-error-to-null`: the returned node is unwrapped through TypeScript `as`, `satisfies` and non-null (nested) before the status test, so `return 'x' as const`, `return FALLBACK!`, `return 'x' satisfies string`, `return null as Foo | null` and `p.catch(() => 'x' as const)` are reported like the bare literal or constant. `return 1 as const` is still an exit code and not reported.
+- Test change: the 3.x cases asserting that a non-console logger followed by a counter or `return null` is valid now assert the report.
+
 ## 3.0.1
 
 Patch: only removes false positives and fixes message text; nothing new is reported. Kanban #7553.
