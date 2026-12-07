@@ -66,6 +66,7 @@ test('no-swallowing-catch 4.0: logger member passed by reference as a promise ha
       { name: 'logger as the first then argument with a real rejection handler', code: promiseWrap('then(console.log, handleError)') },
       { name: 'Cypress then(options, logger.warn) is not a rejection handler', code: promiseWrap('then({ timeout: 1 }, console.log)') },
       { name: 'catch() with no handler', code: promiseWrap('catch()') },
+      { name: 'non-logger .bind stays valid', code: promiseWrap('catch(handleError.bind(this))') },
     ],
     invalid: [
       { name: 'p.catch(console.error)', code: promiseWrap('catch(console.error)'), errors: [{ messageId: 'promiseOnlyLogged', data: { callee: 'console.error' } }] },
@@ -76,6 +77,9 @@ test('no-swallowing-catch 4.0: logger member passed by reference as a promise ha
       { name: 'p.catch(this.log)', code: promiseWrap('catch(this.log)'), errors: [{ messageId: 'promiseOnlyLogged', data: { callee: 'this.log' } }] },
       { name: 'p.then(ok, console.log)', code: promiseWrap('then(ok, console.log)'), errors: [{ messageId: 'promiseOnlyLogged', data: { callee: 'console.log' } }] },
       { name: 'p.then(ok, logger.warn)', code: promiseWrap('then(ok, logger.warn)'), errors: [{ messageId: 'promiseOnlyLogged' }] },
+      { name: 'p.catch(logger?.error) optional chain', code: promiseWrap('catch(logger?.error)'), errors: [{ messageId: 'promiseOnlyLogged', data: { callee: 'logger.error' } }] },
+      { name: 'p.catch(console.error.bind(console))', code: promiseWrap('catch(console.error.bind(console))'), errors: [{ messageId: 'promiseOnlyLogged', data: { callee: 'console.error' } }] },
+      { name: 'p.catch(logger.error.bind(logger))', code: promiseWrap('catch(logger.error.bind(logger))'), errors: [{ messageId: 'promiseOnlyLogged', data: { callee: 'logger.error' } }] },
     ],
   })
 })
@@ -84,6 +88,7 @@ test('no-error-to-null 4.0: TS as, satisfies and non-null unwrapped at the retur
   ts.run('no-error-to-null', toNullRule, {
     valid: [
       { name: 'return 1 as const is an exit code', code: inCatch('return 1 as const') },
+      { name: 'return <const>1 old-style assertion is an exit code', code: inCatch('return <const>1') },
       { name: 'return -1 as const', code: inCatch('return -1 as const') },
       { name: 'return 2 satisfies number', code: inCatch('return 2 satisfies number') },
       { name: 'return imported constant with non-null', code: inCatch('return EXIT_FAILURE!', "import { EXIT_FAILURE } from './codes'") },
@@ -103,6 +108,11 @@ test('no-error-to-null 4.0: TS as, satisfies and non-null unwrapped at the retur
       { name: 'nested non-null over as', code: inCatch('return (FALLBACK as string)!'), errors: [{ messageId: 'catchToBare' }] },
       { name: 'return 0 as const', code: inCatch('return 0 as const'), errors: [{ messageId: 'catchToBare' }] },
       { name: 'return false as const', code: inCatch('return false as const'), errors: [{ messageId: 'catchToBare' }] },
+      { name: 'concise .catch(() => [] as T[])', code: 'p.catch(() => [] as T[])', errors: [{ messageId: 'promiseCatchToBare', data: { value: '[]' } }] },
+      { name: 'return [] as string[]', code: inCatch('return [] as string[]'), errors: [{ messageId: 'catchToBare', data: { value: '[]' } }] },
+      { name: 'return {} as Cfg', code: inCatch('return {} as Cfg'), errors: [{ messageId: 'catchToBare', data: { value: '{}' } }] },
+      { name: 'logger then return [] as T[]', code: inCatch('log.warn(err); return [] as T[]'), errors: [{ messageId: 'catchToBare', data: { value: '[]' } }] },
+      { name: "old-style <const>'x' assertion", code: inCatch("return <const>'x'"), errors: [{ messageId: 'catchToBare', data: { value: "'x'" } }] },
       { name: 'null as T', code: inCatch('return null as Foo | null'), errors: [{ messageId: 'catchToBare', data: { value: 'null' } }] },
       { name: "concise .catch(() => 'x' as const)", code: "p.catch(() => 'x' as const)", errors: [{ messageId: 'promiseCatchToBare', data: { value: "'x'" } }] },
       { name: "block .catch returning 'x' as const", code: "p.catch(err => { return 'x' as const })", errors: [{ messageId: 'promiseCatchToBare' }] },
